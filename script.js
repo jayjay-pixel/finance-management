@@ -1,4 +1,4 @@
-const scriptURL = 'https://script.google.com/macros/s/AKfycbyUgwCetxWhsmwOaWr2ZPZU8Qi_V4K6l-rJfbdfEQDFxqf2seL5ys10FD62H808Q62F6w/exec';
+const scriptURL = 'https://script.google.com/macros/s/AKfycbyUgwCetxWhsmwOaWr2ZPZU8Qi_V4K6l-rJfbdfEQDFxqf2seL5ys10FD62H808Q62F6w/exec'; // <--- PASTE YOUR NEW URL HERE
 const form = document.getElementById('salaryForm');
 const btn = document.getElementById('submitBtn');
 const msg = document.getElementById('msg');
@@ -13,33 +13,30 @@ form.addEventListener('submit', (e) => {
   msg.style.color = "#b0b0b0";
 
   // 2. Prepare Data
-  const formData = new FormData();
-  formData.append('source', document.getElementById('source').value);
-  formData.append('amount', document.getElementById('amount').value);
-  formData.append('notes', document.getElementById('notes').value);
+  const formData = new FormData(form); 
+  // Note: Using new FormData(form) automatically picks up 'source', 'amount', and 'notes' 
+  // as long as your HTML <input> tags have those 'name' attributes.
 
   // 3. Post to Google Sheets
   fetch(scriptURL, { 
     method: 'POST', 
-    body: formData,
-    mode: 'no-cors' // Use this if you get CORS errors; it allows the data through
+    body: formData
   })
-    .then(() => {
-      // 4. Success UI
+    .then(response => {
+      // Success UI
       msg.innerText = "✅ Successfully Recorded!";
       msg.style.color = "#00c853";
       form.reset();
       
-      // Reset button
       btn.disabled = false;
       btn.innerText = "Record Entry";
       
-      // Clear success message after 3 seconds
       setTimeout(() => { msg.innerText = ""; }, 3000);
     })
     .catch((error) => {
-      // 5. Error UI
-      msg.innerText = "❌ Error: " + error.message;
+      // Error UI
+      console.error('Error!', error.message);
+      msg.innerText = "❌ Error: Connection Failed";
       msg.style.color = "#ff5252";
       btn.disabled = false;
       btn.innerText = "Try Again";
