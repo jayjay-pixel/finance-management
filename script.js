@@ -1,44 +1,85 @@
-const scriptURL = 'https://script.google.com/macros/s/AKfycbyUgwCetxWhsmwOaWr2ZPZU8Qi_V4K6l-rJfbdfEQDFxqf2seL5ys10FD62H808Q62F6w/exec'; // <--- PASTE YOUR NEW URL HERE
+const scriptURL = 'https://script.google.com/macros/s/AKfycbyUgwCetxWhsmwOaWr2ZPZU8Qi_V4K6l-rJfbdfEQDFxqf2seL5ys10FD62H808Q62F6w/exec';
 const form = document.getElementById('salaryForm');
-const btn = document.getElementById('submitBtn');
-const msg = document.getElementById('msg');
+
+function switchMode(mode) {
+    const expenseFields = document.getElementById('expenseExtraFields');
+    const incomeFields = document.getElementById('incomeFields');
+    const typeInput = document.getElementById('type');
+    const mainCard = document.getElementById('mainCard');
+    
+    if (mode === 'expense') {
+        typeInput.value = 'expense';
+        expenseFields.style.display = 'block';
+        incomeFields.style.display = 'none';
+        mainCard.classList.add('expense-mode');
+        document.getElementById('tabExpense').classList.add('active');
+        document.getElementById('tabIncome').classList.remove('active');
+        document.getElementById('formTitle').innerText = "Add Expense";
+    } else {
+        typeInput.value = 'income';
+        expenseFields.style.display = 'none';
+        incomeFields.style.display = 'block';
+        mainCard.classList.remove('expense-mode');
+        document.getElementById('tabIncome').classList.add('active');
+        document.getElementById('tabExpense').classList.remove('active');
+        document.getElementById('formTitle').innerText = "Add Income";
+    }
+}
+
+function toggleExpenseInput(choice) {
+    const needsDrop = document.getElementById('needsCategory');
+    const wantsInput = document.getElementById('wantsDescription');
+    const descLabel = document.getElementById('descLabel');
+
+    if (choice === 'needs') {
+        needsDrop.style.display = 'block';
+        wantsInput.style.display = 'none';
+        descLabel.innerText = "Category";
+    } else {
+        needsDrop.style.display = 'none';
+        wantsInput.style.display = 'block';
+        descLabel.innerText = "Description";
+    }
+}
 
 form.addEventListener('submit', (e) => {
-  e.preventDefault();
+    e.preventDefault();
+    const btn = document.getElementById('submitBtn');
+    const msg = document.getElementById('msg');
+    const type = document.getElementById('type').value;
+    
+    btn.disabled = true;
+    btn.innerText = "Recording...";
 
-  // 1. UI Loading State
-  btn.disabled = true;
-  btn.innerText = "Recording...";
-  msg.innerText = "Sending to Google Sheets...";
-  msg.style.color = "#b0b0b0";
+    const formData = new FormData(form);
 
-  // 2. Prepare Data
-  const formData = new FormData(form); 
-  // Note: Using new FormData(form) automatically picks up 'source', 'amount', and 'notes' 
-  // as long as your HTML <input> tags have those 'name' attributes.
+    // Manual Data Handling for Expenses
+    if (type === 'expense') {
+        const isNeeds = document.getElementById('needs').checked;
+        const finalDesc = isNeeds 
+            ? document.getElementById('needsCategory').value 
+            : document.getElementById('wantsDescription').value;
+        
+        formData.append('description', finalDesc);
+    }
 
-  // 3. Post to Google Sheets
-  fetch(scriptURL, { 
-    method: 'POST', 
-    body: formData
-  })
-    .then(response => {
-      // Success UI
-      msg.innerText = "✅ Successfully Recorded!";
-      msg.style.color = "#00c853";
-      form.reset();
-      
-      btn.disabled = false;
-      btn.innerText = "Record Entry";
-      
-      setTimeout(() => { msg.innerText = ""; }, 3000);
+    fetch(scriptURL, { method: 'POST', body: formData })
+    .then(res => {
+        msg.innerText = "✅ Successfully Recorded!";
+        msg.style.color = type === 'income' ? "#00c853" : "#ff5252";
+        form.reset();
+        
+        // Restore mode after reset
+        switchMode(type); 
+        
+        btn.disabled = false;
+        btn.innerText = "Record Entry";
+        setTimeout(() => { msg.innerText = ""; }, 3000);
     })
-    .catch((error) => {
-      // Error UI
-      console.error('Error!', error.message);
-      msg.innerText = "❌ Error: Connection Failed";
-      msg.style.color = "#ff5252";
-      btn.disabled = false;
-      btn.innerText = "Try Again";
+    .catch(err => {
+        msg.innerText = "❌ Error Connecting";
+        msg.style.color = "#ff5252";
+        btn.disabled = false;
+        btn.innerText = "Try Again";
     });
 });
