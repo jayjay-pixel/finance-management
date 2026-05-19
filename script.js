@@ -1,4 +1,4 @@
-const scriptURL = 'https://script.google.com/macros/s/AKfycbyUgwCetxWhsmwOaWr2ZPZU8Qi_V4K6l-rJfbdfEQDFxqf2seL5ys10FD62H808Q62F6w/exec';
+const scriptURL = 'https://script.google.com/macros/s/AKfycbzuquVHVb-1K9WzGg6_aaqRlSQNZF2Yx8PUS5n6orRBNeUO6ZWGpnfFseJkdZFnQjSCGQ/exec';
 const form = document.getElementById('salaryForm');
 
 function switchMode(mode) {
