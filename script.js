@@ -44,42 +44,46 @@ function toggleExpenseInput(choice) {
 
 form.addEventListener('submit', (e) => {
     e.preventDefault();
+
     const btn = document.getElementById('submitBtn');
     const msg = document.getElementById('msg');
     const type = document.getElementById('type').value;
-    
+
     btn.disabled = true;
     btn.innerText = "Recording...";
 
     const formData = new FormData(form);
 
-    // Manual Data Handling for Expenses
+    // Expense handling (safe existing logic)
     if (type === 'expense') {
         const isNeeds = document.getElementById('needs').checked;
         const finalDesc = isNeeds 
             ? document.getElementById('needsCategory').value 
             : document.getElementById('wantsDescription').value;
-        
+
         formData.append('description', finalDesc);
     }
 
     fetch(scriptURL, { method: 'POST', body: formData })
-    .then(res => {
-        msg.innerText = "✅ Successfully Recorded!";
-        msg.style.color = type === 'income' ? "#00c853" : "#ff5252";
-        form.reset();
-        
-        // Restore mode after reset
-        switchMode(type); 
-        
-        btn.disabled = false;
-        btn.innerText = "Record Entry";
-        setTimeout(() => { msg.innerText = ""; }, 3000);
-    })
-    .catch(err => {
-        msg.innerText = "❌ Error Connecting";
-        msg.style.color = "#ff5252";
-        btn.disabled = false;
-        btn.innerText = "Try Again";
-    });
+        .then(res => res.text())
+        .then(() => {
+            msg.innerText = "✅ Successfully Recorded!";
+            msg.style.color = type === 'income' ? "#00c853" : "#ff5252";
+
+            form.reset();
+
+            switchMode(type);
+
+            btn.disabled = false;
+            btn.innerText = "Record Entry";
+
+            setTimeout(() => msg.innerText = "", 3000);
+        })
+        .catch(() => {
+            msg.innerText = "❌ Error Connecting";
+            msg.style.color = "#ff5252";
+            btn.disabled = false;
+            btn.innerText = "Try Again";
+        });
 });
+
