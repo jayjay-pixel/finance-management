@@ -2,43 +2,50 @@ const scriptURL = 'https://script.google.com/macros/s/AKfycbzuquVHVb-1K9WzGg6_aa
 const form = document.getElementById('salaryForm');
 
 function switchMode(mode) {
-    const expenseFields = document.getElementById('expenseExtraFields');
-    const incomeFields = document.getElementById('incomeFields');
-    const typeInput = document.getElementById('type');
-    const mainCard = document.getElementById('mainCard');
-    
-    if (mode === 'expense') {
-        typeInput.value = 'expense';
-        expenseFields.style.display = 'block';
-        incomeFields.style.display = 'none';
-        mainCard.classList.add('expense-mode');
-        document.getElementById('tabExpense').classList.add('active');
-        document.getElementById('tabIncome').classList.remove('active');
-        document.getElementById('formTitle').innerText = "Add Expense";
-    } else {
-        typeInput.value = 'income';
-        expenseFields.style.display = 'none';
-        incomeFields.style.display = 'block';
-        mainCard.classList.remove('expense-mode');
+    const income = document.getElementById('incomeFields');
+    const expense = document.getElementById('expenseExtraFields');
+    const transfer = document.getElementById('transferExtraFields');
+
+    document.getElementById('tabIncome').classList.remove('active');
+    document.getElementById('tabExpense').classList.remove('active');
+    document.getElementById('tabTransfer').classList.remove('active');
+
+    income.style.display = 'none';
+    expense.style.display = 'none';
+    transfer.style.display = 'none';
+
+    if (mode === 'income') {
+        income.style.display = 'block';
         document.getElementById('tabIncome').classList.add('active');
-        document.getElementById('tabExpense').classList.remove('active');
+        document.getElementById('type').value = 'income';
         document.getElementById('formTitle').innerText = "Add Income";
+    }
+
+    if (mode === 'expense') {
+        expense.style.display = 'block';
+        document.getElementById('tabExpense').classList.add('active');
+        document.getElementById('type').value = 'expense';
+        document.getElementById('formTitle').innerText = "Add Expense";
+    }
+
+    if (mode === 'transfer') {
+        transfer.style.display = 'block';
+        document.getElementById('tabTransfer').classList.add('active');
+        document.getElementById('type').value = 'transfer';
+        document.getElementById('formTitle').innerText = "Transfer Money";
     }
 }
 
 function toggleExpenseInput(choice) {
-    const needsDrop = document.getElementById('needsCategory');
-    const wantsInput = document.getElementById('wantsDescription');
-    const descLabel = document.getElementById('descLabel');
+    const needs = document.getElementById('needsCategory');
+    const wants = document.getElementById('wantsDescription');
 
     if (choice === 'needs') {
-        needsDrop.style.display = 'block';
-        wantsInput.style.display = 'none';
-        descLabel.innerText = "Category";
+        needs.style.display = 'block';
+        wants.style.display = 'none';
     } else {
-        needsDrop.style.display = 'none';
-        wantsInput.style.display = 'block';
-        descLabel.innerText = "Description";
+        needs.style.display = 'none';
+        wants.style.display = 'block';
     }
 }
 
@@ -54,36 +61,46 @@ form.addEventListener('submit', (e) => {
 
     const formData = new FormData(form);
 
-    // Expense handling (safe existing logic)
     if (type === 'expense') {
         const isNeeds = document.getElementById('needs').checked;
-        const finalDesc = isNeeds 
-            ? document.getElementById('needsCategory').value 
+
+        const desc = isNeeds
+            ? document.getElementById('needsCategory').value
             : document.getElementById('wantsDescription').value;
 
-        formData.append('description', finalDesc);
+        formData.append('description', desc);
     }
 
-    fetch(scriptURL, { method: 'POST', body: formData })
-        .then(res => res.text())
-        .then(() => {
-            msg.innerText = "✅ Successfully Recorded!";
-            msg.style.color = type === 'income' ? "#00c853" : "#ff5252";
+    if (type === 'transfer') {
+        formData.append('fromAccount', document.getElementById('fromAccount').value);
+        formData.append('toAccount', document.getElementById('toAccount').value);
+    }
 
-            form.reset();
+    fetch(scriptURL, {
+        method: 'POST',
+        body: formData
+    })
+    .then(res => res.text())
+    .then(() => {
+        msg.innerText = "✅ Successfully Recorded!";
+        msg.style.color =
+            type === 'income' ? "#00c853"
+            : type === 'expense' ? "#ff5252"
+            : "#2196f3";
 
-            switchMode(type);
+        form.reset();
+        switchMode(type);
 
-            btn.disabled = false;
-            btn.innerText = "Record Entry";
+        btn.disabled = false;
+        btn.innerText = "Record Entry";
 
-            setTimeout(() => msg.innerText = "", 3000);
-        })
-        .catch(() => {
-            msg.innerText = "❌ Error Connecting";
-            msg.style.color = "#ff5252";
-            btn.disabled = false;
-            btn.innerText = "Try Again";
-        });
+        setTimeout(() => msg.innerText = "", 3000);
+    })
+    .catch(() => {
+        msg.innerText = "❌ Error Connecting";
+        msg.style.color = "#ff5252";
+
+        btn.disabled = false;
+        btn.innerText = "Try Again";
+    });
 });
-
